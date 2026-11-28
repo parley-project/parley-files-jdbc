@@ -19,6 +19,10 @@
 	<properties>
 		<!-- Written to the jar manifest as Automatic-Module-Name -->
 		<parley.moduleName>us.bringardner.parley.files.jdbcfile</parley.moduleName>
+		<!-- fsh plugin folder (see parley-parent): this jar is a library, not a shaded -plugin jar -->
+		<parley.fsh.plugin.source>${project.build.directory}/${project.build.finalName}.jar</parley.fsh.plugin.source>
+		<!-- the MySQL JDBC driver copied beside it, and used by the MySQL lock test -->
+		<mysql.version>8.4.0</mysql.version>
 	</properties>
 
 	<build>
@@ -35,6 +39,39 @@
 						<goals>
 							<goal>jar-no-fork</goal>
 						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- mvn package copies parley-files-jdbc.jar and the MySQL driver to ~/.parley/fsh/plugins (the pools
+			     HikariCP and DBCP2 stay optional: put the one you choose there yourself). Skip with
+			     -Dparley.fsh.plugins.skipInstall=true -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-antrun-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>install-mysql-driver</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy</goal>
+						</goals>
+						<configuration>
+							<skip>${parley.fsh.plugins.skipInstall}</skip>
+							<artifactItems>
+								<artifactItem>
+									<groupId>com.mysql</groupId>
+									<artifactId>mysql-connector-j</artifactId>
+									<version>${mysql.version}</version>
+									<destFileName>mysql-connector-j.jar</destFileName>
+								</artifactItem>
+							</artifactItems>
+							<outputDirectory>${parley.fsh.plugins.dir}</outputDirectory>
+							<overWriteReleases>true</overWriteReleases>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
@@ -98,7 +135,7 @@
 		<dependency>
 			<groupId>com.mysql</groupId>
 			<artifactId>mysql-connector-j</artifactId>
-			<version>8.4.0</version>
+			<version>${mysql.version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
