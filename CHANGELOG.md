@@ -2,6 +2,12 @@
 
 ## parley-files-jdbc 2.0.0 (unreleased)
 
+### Added (2026-11-28: the build installs the plugin jars)
+
+- `mvn package` copies `parley-files-jdbc.jar` and the MySQL driver (`mysql-connector-j.jar`, version
+  `mysql.version`) to `~/.parley/fsh/plugins`. The pools (HikariCP, commons-dbcp2) are not copied.
+  `-Dparley.fsh.plugins.skipInstall=true` turns the copy off (CI, release builds); `-Dparley.fsh.plugins.dir=DIR` copies somewhere else.
+
 ### Changed (2026-11-22: JDBC driver found through the module's class loader)
 
 - **`JdbcDrivers`**: connections are opened with a driver found through this module's class loader (then the

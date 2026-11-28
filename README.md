@@ -19,6 +19,12 @@ implementing internet protocols. Put it on the class path and `FileSourceFactory
 > The `jdbc*` connection properties and the database schema are unchanged.
  
 
+## As an fsh plugin
+
+`mvn package` copies `parley-files-jdbc.jar` and the MySQL driver (`mysql-connector-j.jar`) to
+`~/.parley/fsh/plugins`, where fsh loads them (`plugins` lists them). The pools (HikariCP, commons-dbcp2)
+are not copied: put the one you choose in that folder yourself. `-Dparley.fsh.plugins.skipInstall=true` turns the copy off (CI, release builds); `-Dparley.fsh.plugins.dir=DIR` copies somewhere else.
+
 ## Connection pool
 
 The file system takes its connections from a pool. The connection property `pool` chooses which:
