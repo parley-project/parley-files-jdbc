@@ -37,6 +37,7 @@ import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.Properties;
 
+import org.hsqldb.Database;
 import org.hsqldb.Server;
 
 import us.bringardner.parley.files.FileSourceFactory;
@@ -82,6 +83,9 @@ final class JdbcTestServer implements TestServerController {
 
 	/** As setUp(port), with the connection pool of the given kind (see ConnectionPools); null is the default. */
 	static JdbcFileSourceFactory setUp(int port, String pool) throws Exception {
+		// a test class that extends another gets the superclass's setUp first; its server and factory must not
+		// be left running (and unreachable) when this one takes their place
+		tearDown();
 		running = new JdbcTestServer(availablePort(port));
 		FileSourceTestSupport.startServer(running, TIMEOUT);
 		DriverManager.getConnection(running.url(), USER, PASSWORD).close();
@@ -173,7 +177,9 @@ final class JdbcTestServer implements TestServerController {
 	@Override
 	public void stop() throws IOException {
 		if( server != null ) {
-			server.stop();
+			// stop() leaves the in-memory databases in the JVM, and the next class on this port would find the
+			// tables of the one before it; shutting the catalogs down drops them
+			server.shutdownWithCatalogs(Database.CLOSEMODE_IMMEDIATELY);
 		}
 	}
 
