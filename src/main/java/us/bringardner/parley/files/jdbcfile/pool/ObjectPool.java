@@ -39,7 +39,7 @@ import us.bringardner.parley.core.BaseObject;
  * A pool of reusable Objects.
  * 
  * Creation date: (7/3/02 3:09:53 PM)
- * @author: Tony Bringardner
+ * @author Tony Bringardner
  */
 abstract public class ObjectPool extends BaseObject implements Runnable {
 

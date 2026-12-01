@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentMap;
 /**
  * A Pool of JDBC Connection objects
  * Creation date: (7/3/02 3:31:35 PM)
- * @author: Tony Bringardner
+ * @author Tony Bringardner
  */
 public class JdbcConnectionPool extends ObjectPool implements ConnectionPool
 {

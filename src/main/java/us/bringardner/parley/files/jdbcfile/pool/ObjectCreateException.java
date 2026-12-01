@@ -28,7 +28,7 @@ package us.bringardner.parley.files.jdbcfile.pool;
 /**
  * 
  * Creation date: (6/29/2003 7:53:44 AM)
- * @author: Tony Bringardner
+ * @author Tony Bringardner
  */
 public class ObjectCreateException extends Exception {
 	/**

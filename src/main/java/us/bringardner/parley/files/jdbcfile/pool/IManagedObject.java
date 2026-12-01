@@ -28,7 +28,7 @@ package us.bringardner.parley.files.jdbcfile.pool;
 /**
  * 
  * Creation date: (7/2/02 4:27:41 PM)
- * @author: Tony Bringardner
+ * @author Tony Bringardner
  */
 public interface IManagedObject 
 {

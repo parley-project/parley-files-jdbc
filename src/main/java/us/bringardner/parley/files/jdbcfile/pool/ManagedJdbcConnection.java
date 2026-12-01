@@ -50,7 +50,7 @@ import java.util.concurrent.Executor;
 /**
  * 
  * Creation date: (7/4/2002 8:27:35 AM)
- * @author: Tony Bringardner
+ * @author Tony Bringardner
  */
 public class ManagedJdbcConnection extends ManagedObjectImp implements Connection 
 {
