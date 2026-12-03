@@ -942,8 +942,10 @@ public class JdbcFileSourceFactory extends FileSourceFactory {
 		String qs = url.getQuery();
 
 		for(String s : qs.split("[&]")) {
-			String vals [] = s.split("[=]");
-			if( vals.length == 2) {
+			// (split at the first '=' only: a value can hold one, as in
+			// url=jdbc:mysql://host/db?sslMode=REQUIRED)
+			String vals [] = s.split("[=]", 2);
+			if( vals.length == 2 && !vals[0].isEmpty() && !vals[1].isEmpty() ) {
 				p.setProperty(vals[0], vals[1]);
 			}
 		}
