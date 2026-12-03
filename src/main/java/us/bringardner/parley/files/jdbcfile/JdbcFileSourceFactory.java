@@ -729,6 +729,9 @@ public class JdbcFileSourceFactory extends FileSourceFactory {
 						addLinkSchema(con);
 					}
 					lockDialect = setUpLocks(con, upgrade);
+				} catch (Exception e) {
+					logError("Can't open connection", e);
+					return false;
 				}
 			}
 		} catch (SQLException e) {
