@@ -786,8 +786,21 @@ public class JdbcFileSourceFactory extends FileSourceFactory {
 		return dialect;
 	}
 
-	/** @return how this database keeps file locks, or null if they reach only this JVM */
+	/**
+	 * How this database keeps file locks is found when it is connected to, so a factory that is not connected
+	 * connects first: answering "only this JVM" for a database that keeps them would choose another way of
+	 * locking than the servers that asked while it was connected.
+	 *
+	 * @return how this database keeps file locks, or null if they reach only this JVM, or it can't be connected to
+	 */
 	JdbcLocks.Dialect lockDialect() {
+		if( !isConnected() ) {
+			try {
+				connect();
+			} catch (IOException | RuntimeException e) {
+				logError("Can't connect to find how the database keeps file locks", e);
+			}
+		}
 		return isConnected() ? lockDialect : null;
 	}
 

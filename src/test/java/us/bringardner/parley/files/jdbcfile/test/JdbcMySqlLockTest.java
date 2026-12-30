@@ -97,6 +97,20 @@ public class JdbcMySqlLockTest extends AbstractLockTests {
 		return DriverManager.getConnection(URL, USER, PASSWORD);
 	}
 
+	/** A database that keeps the locks says so even when asked while not connected. */
+	@Test
+	public void testLockScopeAfterDisconnect() throws Exception {
+		JdbcFileSourceFactory f = connect();
+		try {
+			FileSource file = f.createFileSource(ROOT);
+			assertTrue(file.getCapabilities().lockScope() == LockScope.CLUSTER);
+			f.disConnect();
+			assertTrue(file.getCapabilities().lockScope() == LockScope.CLUSTER, "still CLUSTER after a disconnect");
+		} finally {
+			f.disConnect();
+		}
+	}
+
 	static JdbcFileSourceFactory connect() throws IOException {
 		JdbcFileSourceFactory f = (JdbcFileSourceFactory) FileSourceFactory.getFileSourceFactory(JdbcFileSourceFactory.FACTORY_ID);
 		Properties p = f.getConnectProperties();

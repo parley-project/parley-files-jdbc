@@ -2,6 +2,11 @@
 
 ## parley-files-jdbc 2.0.0 (unreleased)
 
+### Fixed (2026-12-30: a store that was not connected said its locks reach only this JVM)
+
+- The lock scope of a factory that was not connected was `PROCESS`, even for a database that keeps the locks, so a
+  server restarting could choose leases and be refused by its own earlier `region` marker. It now connects first.
+
 ### Added (2026-11-28: the build installs the plugin jars)
 
 - `mvn package` copies `parley-files-jdbc.jar` and the MySQL driver (`mysql-connector-j.jar`, version
