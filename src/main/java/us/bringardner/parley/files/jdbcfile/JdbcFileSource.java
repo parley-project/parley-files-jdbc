@@ -1004,6 +1004,21 @@ public class JdbcFileSource extends BaseObject implements FileSource {
 		throw new SQLException("The database did not return the id of the new row");
 	}
 
+	/**
+	 * A new directory is rwxr-xr-x (755), as one made with the usual umask (022). Set here and not
+	 * left to the columns' defaults, which differ from one schema to another and do not let the
+	 * group or others search the directory.
+	 */
+	private void setDirectoryMode(Connection con, long id) throws SQLException {
+		try(PreparedStatement pstmt = con.prepareStatement("update file_source.file set "
+				+ OWNER_READABLE + "=true," + OWNER_WRITEABLE + "=true," + OWNER_EXECUTABLE + "=true,"
+				+ GROUP_READABLE + "=true," + GROUP_WRITEABLE + "=false," + GROUP_EXECUTABLE + "=true,"
+				+ OTHER_READABLE + "=true," + OTHER_WRITEABLE + "=false," + OTHER_EXECUTABLE + "=true where fileid = ?")) {
+			pstmt.setLong(1, id);
+			pstmt.executeUpdate();
+		}
+	}
+
 	/** This path's name in the folder pid, for the inode. The key (parent_id, name) is what makes it atomic. */
 	private void insertName(Connection con, long pid, long inode) throws SQLException {
 		try(PreparedStatement pstmt = con.prepareStatement("insert into file_source.dirent (parent_id,name,inode_id) values(?,?,?)")) {
@@ -1550,6 +1565,9 @@ public class JdbcFileSource extends BaseObject implements FileSource {
 		try {
 			inode = transact(con -> {
 				long id = insertInode(con, file_type, executable);
+				if( executable ) {
+					setDirectoryMode(con, id);
+				}
 				insertName(con, pid, id);
 				touch(con, pid);
 				return id;
